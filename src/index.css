@@ -1,0 +1,895 @@
+@import '@fontsource-variable/bricolage-grotesque';
+
+:root {
+  --night: #030a26;
+  --text: #f1f2ff;
+  --text-soft: #c3c9ee;
+  --accent: #93a5ff;
+  --paper: #eef1ff; /* same as uPaper in PaperPlane.jsx */
+  --ink-blue: #17246a;
+  --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --gutter: clamp(20px, 5vw, 88px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+}
+
+/* Tall wrapper with a sticky stage: the extra height is the scroll distance. --length comes from story.js. */
+.journey {
+  height: calc(100vh + var(--length) * 150vh);
+  height: calc(100svh + var(--length) * 150svh);
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+/* --hair = top of his hair, set by Journey.jsx. The text ends there with the same soft edge as in the other sections. */
+.hero-title {
+  position: absolute;
+  inset-inline: var(--gutter);
+  top: 40%;
+  margin: 0;
+  padding-bottom: 0.16em; /* the mask must not cut off descenders */
+  transform: translateY(calc(-50% + 0.08em));
+  font-family: var(--font-display);
+  font-size: min(6.6vw, 9svh);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-align: center;
+  pointer-events: none;
+  mask-image: linear-gradient(#000 calc(var(--hair, 200%) - 1.4em), transparent calc(var(--hair, 200%) - 0.15em));
+}
+
+/* Padding keeps descenders visible while the line is a mask, see .is-arriving */
+.hero-line {
+  display: inline-block;
+  vertical-align: top;
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
+}
+
+.hero-greeting {
+  display: block;
+  color: var(--accent);
+}
+
+.hero-line > span {
+  display: block;
+  white-space: nowrap;
+}
+
+/* Links as light bulbs. The bulbs are drawn in 3D and hang in these places (Bulbs.jsx).
+   --drop: 1 = the bulb has come down. The name moves with it by --aside and --low.
+   .is-up = the user has scrolled on. */
+.hero-links {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+.hero-links.is-up {
+  visibility: hidden;
+}
+
+.hero-link {
+  --drop: 0;
+  --size: clamp(54px, 12svh, 116px);
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  translate: -50% calc(var(--size) / -2);
+}
+
+.hero-link:nth-child(1) {
+  --x: 10%;
+  --y: 45%;
+}
+
+.hero-link:nth-child(2) {
+  --x: 20%;
+  --y: 25%;
+}
+
+.hero-link:nth-child(3) {
+  --x: 86%;
+  --y: 34%;
+}
+
+.hero-link a {
+  display: grid;
+  justify-items: center;
+  gap: 0.35em;
+  padding: 0 0.4em 0.4em;
+  border-radius: 1em;
+  color: var(--text-soft);
+  font-family: var(--font-display);
+  font-size: clamp(0.8rem, 1.9svh, 1.05rem);
+  font-weight: 600;
+  text-decoration: none;
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hero-link a:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+.hero-bulb {
+  width: var(--size);
+  aspect-ratio: 1;
+}
+
+.hero-link-name {
+  opacity: calc((var(--drop) - 0.6) * 4);
+  transform: translate(var(--aside, 0), var(--low, 0));
+  transition: color 0.2s;
+}
+
+.hero-link a:is(:hover, :focus-visible) .hero-link-name {
+  color: #ffd9a0;
+}
+
+.is-plain .hero-link {
+  opacity: var(--hang);
+}
+
+.is-plain .hero-link-name {
+  opacity: 1;
+}
+
+.is-plain .hero-bulb {
+  position: relative;
+  border-radius: 50%;
+  background: radial-gradient(rgb(255 154 60 / 0.4), rgb(255 154 60 / 0.1) 68%);
+  box-shadow: 0 0 2em rgb(255 154 60 / 0.3);
+}
+
+/* Cord and logo */
+.is-plain .hero-bulb::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 100svh;
+  background: #33427f;
+}
+
+.is-plain .hero-bulb::after {
+  content: '';
+  position: absolute;
+  inset: 25%;
+  background: #ffe2b0;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Only when the page opens at the top */
+  .is-arriving .hero-line {
+    overflow: hidden;
+  }
+
+  .is-arriving .hero-line > span {
+    animation: hero-line-in 0.9s 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  .is-arriving .hero-intro > span {
+    animation-delay: 0.5s;
+  }
+}
+
+@keyframes hero-line-in {
+  from {
+    translate: 0 115%;
+  }
+}
+
+/* Not on the screen at the moment. The browser skips it, but screen readers still find it. Set by Journey.jsx */
+.is-away {
+  opacity: 0;
+}
+
+/* Text beside the character. --reveal is set by scroll: a soft edge wipes the text in behind him as he walks. */
+.about,
+.skills,
+.contact {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font-display);
+  font-size: clamp(1rem, min(1.35vw, 2.7svh), 1.35rem);
+  line-height: 1.5;
+}
+
+.about {
+  left: var(--gutter);
+  width: min(42vw, 40rem);
+}
+
+.skills {
+  right: var(--gutter);
+  width: min(44vw, 42rem);
+}
+
+.contact {
+  left: var(--gutter);
+  width: min(42vw, 38rem);
+  pointer-events: none; /* lies on top of the other sections. The open letter takes clicks again */
+}
+
+/* The text is only there where his torch shines. The cone is the same as in Torch.jsx, which moves these values:
+   --light = torch on, --seen = how far the light has come, --lit = what it has passed stays readable. */
+.about {
+  --light: 0;
+  --lit: 0;
+  --seen: 0;
+  --spread: 12deg;
+  --down: bottom;
+  mask-image:
+    conic-gradient(
+      from calc(var(--aim, -90deg) - 60deg) at var(--tip-x, 100%) var(--tip-y, 50%),
+      transparent calc(56deg - var(--spread)),
+      rgb(0 0 0 / var(--light)) calc(62deg - var(--spread)) calc(58deg + var(--spread)),
+      transparent calc(64deg + var(--spread))
+    ),
+    linear-gradient(
+      to var(--down),
+      rgb(0 0 0 / calc(var(--lit) * 0.72)) calc(var(--seen) * 125% - 25%),
+      transparent calc(var(--seen) * 125%)
+    );
+}
+
+.is-plain .about {
+  mask-image: none;
+  opacity: var(--lit);
+}
+
+.experience-intro,
+.skills-intro,
+.contact-intro {
+  --reveal: 0;
+  --from: right;
+  mask-image: linear-gradient(
+    to var(--from),
+    #000 calc(var(--reveal) * 130% - 30%),
+    transparent calc(var(--reveal) * 130%)
+  );
+}
+
+.about h2,
+.experience h2,
+.skills h2,
+.contact h2 {
+  margin: 0 0 0.35em;
+  color: var(--accent);
+  font-size: clamp(1.5rem, min(3vw, 5.5svh), 3rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.about p {
+  max-width: 34em;
+  margin: 0 0 0.9em;
+  color: var(--text-soft);
+}
+
+.about p:last-child {
+  margin-bottom: 0;
+}
+
+.about .about-lead,
+.experience-intro p,
+.skills-intro p,
+.contact-intro p {
+  margin: 0 0 0.5em;
+  color: var(--text);
+  font-size: clamp(1.9rem, min(4.4vw, 8svh), 4.4rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+/* The road. He stands on the left, next to a lamp post, and the text is on the other side of the post.
+   --rest = where the post is when he stops, --room = from there to the next lamp, --under = lower edge of the lamps.
+   All set by Journey.jsx.
+   For every lamp: --post = where its post is now, --lit = its light, --him = how far he has walked past it. */
+.experience {
+  --gap: clamp(1rem, 2.4vw, 2.5rem);
+  --top: max(18svh, calc(var(--under) + 3svh));
+  position: absolute;
+  inset: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1rem, min(1.55vw, 2.9svh), 1.7rem);
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+.experience-intro {
+  position: absolute;
+  left: calc(var(--rest) + var(--gap));
+  top: var(--top);
+}
+
+.experience ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.job {
+  --lit: 0;
+  --near: 0;
+  position: absolute;
+  inset: 0 auto 0 0;
+  transform: translateX(var(--post, var(--rest)));
+}
+
+.job-sign {
+  position: absolute;
+  left: var(--gap);
+  top: calc(var(--top) + min(22svh, 17vw));
+  width: calc(var(--room) - var(--gap));
+  /* His shadow side: the text is gone where he has walked by */
+  mask-image: linear-gradient(
+    to right,
+    transparent calc(var(--him, -50vw) - var(--gap) + 11svh),
+    #000 calc(var(--him, -50vw) - var(--gap) + 24svh)
+  );
+}
+
+/* Without the scene the texts stay in one place, so only one may show */
+.is-plain .job-sign {
+  opacity: var(--near);
+}
+
+/* No next lamp in the way */
+.job:last-child .job-sign {
+  width: calc(100vw - var(--rest) - var(--gap) - var(--gutter));
+}
+
+.job h3,
+.job h4,
+.job p {
+  margin: 0;
+}
+
+.job h3 {
+  opacity: var(--lit);
+  font-size: clamp(1.4rem, min(2.8vw, 5.2svh), 3rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.job .job-place {
+  opacity: var(--lit);
+  margin-top: 0.3em;
+  color: var(--text-soft);
+}
+
+.job-role {
+  --lit: 0;
+  opacity: var(--lit);
+  margin-top: 0.9em;
+}
+
+.job-role h4 {
+  color: #ffd9a0;
+  font-size: 1.25em;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.job-role p {
+  color: var(--text-soft);
+}
+
+.job p span {
+  display: inline-block;
+}
+
+/* The year at the foot of the lamp, waiting in the dark */
+.job-year {
+  position: absolute;
+  bottom: 3.2svh;
+  left: 0;
+  translate: -50% 0;
+  opacity: calc((0.3 + 0.7 * var(--lit)) * var(--near));
+  color: color-mix(in srgb, #ffd9a0 calc(var(--lit) * 100%), var(--accent));
+  font-size: clamp(1.1rem, 4svh, 2.2rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.skills ul {
+  container-type: inline-size;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.1em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Room for one lantern and its name. The lanterns are drawn in 3D and hang in these places (Lanterns.jsx).
+   --arrived: 1 = the lantern is here. */
+.skill {
+  --arrived: 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.5em;
+  font-size: clamp(0.72rem, 3.2cqi, 1.15rem);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.skill-lantern {
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.skill-name {
+  opacity: var(--arrived);
+  color: #ffe6c0;
+}
+
+.is-plain .skill {
+  opacity: var(--shown, 0);
+}
+
+.is-plain .skill-name {
+  opacity: 1;
+}
+
+.is-plain .skill-lantern {
+  width: 76%;
+  aspect-ratio: 0.8;
+  border-radius: 48% 48% 34% 34% / 40% 40% 60% 60%;
+  background: linear-gradient(#ef7d2f, #ffbf57 60%, #fff2c2);
+  box-shadow: 0 0 2em rgb(255 154 60 / 0.45);
+}
+
+.is-plain .skill-lantern::before {
+  content: '';
+  display: block;
+  width: 56%;
+  aspect-ratio: 1;
+  margin: 28% auto 0;
+  background: #451505;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+/* The letter. The paper itself is drawn in 3D while it flies and folds (PaperPlane.jsx). Once it lies open,
+   .is-open puts the same sheet here in its place. --ink is set by scroll and after sending: 1 = the form is written. */
+.desk {
+  display: grid;
+}
+
+.letter,
+.sent {
+  grid-area: 1 / 1;
+}
+
+.letter {
+  --ink: 0;
+  opacity: 0;
+  padding: 1.3em 1.5em 1.4em;
+  color: var(--ink-blue);
+  /* Creases left by the folding, around the middle of the top edge */
+  background:
+    conic-gradient(
+      from 180deg at 50% 0,
+      transparent 7deg,
+      rgb(0 0 0 / 0.018) 7deg 22.5deg,
+      transparent 22.5deg 45deg,
+      rgb(0 0 0 / 0.018) 45deg 315deg,
+      transparent 315deg 337.5deg,
+      rgb(0 0 0 / 0.018) 337.5deg 353deg,
+      transparent 353deg
+    ),
+    var(--paper);
+}
+
+.letter.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.letter-ink {
+  display: grid;
+  grid-template-columns: 5fr 6fr;
+  gap: 0.9em 1.4em;
+  min-width: 0;
+  /* The mask would cut off the focus ring of the button */
+  margin: -8px;
+  padding: 8px;
+  border: 0;
+  mask-image: linear-gradient(
+    to bottom,
+    #000 calc(var(--ink) * 130% - 30%),
+    transparent calc(var(--ink) * 130%)
+  );
+}
+
+.field {
+  display: grid;
+  min-width: 0;
+}
+
+.field-message,
+.letter-foot {
+  grid-column: 1 / -1;
+}
+
+.field label,
+.field-error {
+  font-size: 0.86em;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.field-error {
+  color: #b01648;
+  white-space: nowrap;
+}
+
+.field input,
+.field textarea {
+  --row: 1.9em;
+  --rule: #a9b6ee;
+  width: 100%;
+  margin: 0;
+  padding: 0 0.2em;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(var(--rule), var(--rule)) bottom / 100% 1px no-repeat;
+  color: inherit;
+  font: inherit;
+  font-size: max(16px, 1em); /* smaller text makes phones zoom in */
+  line-height: var(--row);
+  caret-color: #3d58d6;
+}
+
+.field input {
+  --row: 2.4em;
+  height: var(--row);
+}
+
+.field textarea {
+  display: block;
+  height: calc(var(--row) * 4);
+  /* Ruled lines that scroll with the text */
+  background: repeating-linear-gradient(
+      transparent 0 calc(var(--row) - 2px),
+      var(--rule) calc(var(--row) - 2px) calc(var(--row) - 1px),
+      transparent calc(var(--row) - 1px) var(--row)
+    )
+    local;
+  resize: none;
+}
+
+.field [aria-invalid='true'] {
+  box-shadow: inset 0 -2px 0 #d6305f;
+}
+
+/* Whole pixels, so every ruled line is equally sharp */
+@supports (width: round(1px, 1px)) {
+  .field textarea {
+    --row: round(1.9em, 1px);
+  }
+}
+
+/* No outline: it would frame the ruled lines. The whole field gets a tint and a strong line instead. */
+.field input:focus,
+.field textarea:focus {
+  outline: 2px solid transparent; /* visible in high contrast mode */
+  background-color: #dbe2ff;
+  box-shadow: inset 0 -2px 0 #3d58d6;
+}
+
+/* Keeps the paper color when the browser fills in a saved name */
+.field input:autofill {
+  -webkit-text-fill-color: var(--ink-blue);
+  transition: background-color 9999s;
+}
+
+.letter-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+}
+
+.letter-foot p {
+  max-width: 19em;
+  margin: 0;
+  color: #b01648;
+  font-size: 0.86em;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* Thick keys */
+.contact button {
+  min-height: 44px;
+  padding: 0.7em 1.3em 0.75em;
+  border: 0;
+  border-radius: 0.7em;
+  background: linear-gradient(#2c43b4, #1c2f8c);
+  box-shadow:
+    inset 0 1px 0 #6f88ee,
+    0 0.28em 0 #0f1b62;
+  color: #fff;
+  font: inherit;
+  font-weight: 650;
+  line-height: 1.1;
+  cursor: pointer;
+  transition:
+    translate 0.15s ease-out,
+    box-shadow 0.15s ease-out;
+}
+
+.letter button {
+  flex: none;
+  margin-bottom: 0.28em;
+}
+
+.contact button:hover {
+  background: linear-gradient(#364fc9, #2238a0);
+}
+
+.contact button:active {
+  translate: 0 0.2em;
+  box-shadow:
+    inset 0 1px 0 #6f88ee,
+    0 0.08em 0 #0f1b62;
+}
+
+.contact button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.sent {
+  align-self: start;
+  opacity: var(--near, 0);
+}
+
+.sent:not([hidden]) {
+  pointer-events: auto;
+  animation: sent-in 0.6s ease-out backwards;
+}
+
+.sent p {
+  max-width: 26em;
+  margin: 0 0 1.2em;
+  color: var(--text-soft);
+}
+
+.sent .sent-title {
+  margin-bottom: 0.3em;
+  outline: none;
+  color: var(--text);
+  font-size: 1.7em;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.sent .sent-preview {
+  color: #ffd58a;
+  font-size: 0.86em;
+}
+
+@keyframes sent-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 -1em -1em 0);
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Phones held sideways */
+@media (max-height: 480px) and (min-aspect-ratio: 4/5) {
+  .experience {
+    font-size: 0.875rem;
+  }
+
+  .job-sign {
+    top: calc(var(--top) + 20svh);
+  }
+
+  .job-role {
+    margin-top: 0.5em;
+  }
+
+  .contact {
+    width: 47vw;
+    left: max(16px, 2.5vw);
+  }
+
+  .contact-intro p {
+    display: none;
+  }
+
+  .letter {
+    padding: 0.8em 1em;
+  }
+
+  .letter-ink {
+    grid-template-columns: 2fr 3fr;
+    gap: 0.4em 1em;
+  }
+
+  .field textarea {
+    height: calc(var(--row) * 3);
+  }
+}
+
+/* Same media query as in CameraRig.jsx */
+@media (max-aspect-ratio: 4/5) {
+  .hero-title {
+    font-size: min(14.4vw, 7.2svh);
+  }
+
+  .hero-line {
+    display: block;
+  }
+
+  /* All in a row above the headline */
+  .hero-link {
+    --size: clamp(48px, 9svh, 110px);
+  }
+
+  .hero-link:nth-child(1) {
+    --x: 19%;
+    --y: 12%;
+  }
+
+  .hero-link:nth-child(2) {
+    --x: 50%;
+    --y: 17%;
+  }
+
+  .hero-link:nth-child(3) {
+    --x: 81%;
+    --y: 10%;
+  }
+
+  .about,
+  .skills,
+  .contact {
+    inset-inline: var(--gutter);
+    top: 7svh;
+    width: auto;
+    transform: none;
+    font-size: clamp(1rem, 2.5vw, 1.5rem);
+  }
+
+  /* Fixed height, so the lanterns end above his hair */
+  .skills ul {
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 0.6em;
+    height: min(26svh, 56vw);
+  }
+
+  .skill {
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 0.3em;
+    font-size: clamp(0.72rem, min(3.1cqi, 1.75svh), 1.15rem);
+  }
+
+  .skill-lantern {
+    aspect-ratio: auto;
+  }
+
+  .about .about-lead,
+  .skills-intro p,
+  .contact-intro p {
+    font-size: min(10.5vw, 5.4svh);
+  }
+
+  /* Text above the lamps, always at the left edge when he stops */
+  .experience {
+    font-size: clamp(0.875rem, min(2.2svh, max(1rem, 2.5vw)), 1.5rem);
+  }
+
+  .experience-intro {
+    left: var(--gutter);
+    top: 6svh;
+  }
+
+  .experience-intro p {
+    font-size: min(9vw, 4.4svh);
+  }
+
+  .job-sign,
+  .job:last-child .job-sign {
+    left: calc(var(--gutter) - var(--rest));
+    top: 18.5svh;
+    width: calc(100vw - 2 * var(--gutter));
+    opacity: var(--near);
+    mask-image: none;
+  }
+
+  .job-role {
+    margin-top: 0.5em;
+  }
+
+  .job-year {
+    bottom: 1.6svh;
+  }
+
+  /* The torch shines up from below, so the light moves sideways */
+  .about {
+    --down: right;
+    font-size: clamp(0.875rem, min(2.5svh, max(1rem, 2.5vw)), 1.5rem);
+  }
+
+  /* Short enough to end above his hair */
+  .contact h2 {
+    margin-bottom: 0.2em;
+  }
+
+  .contact-intro p {
+    margin-bottom: 0.4em;
+  }
+
+  .letter {
+    padding: min(1.1em, 1.8svh) 1em;
+  }
+
+  .letter-ink {
+    grid-template-columns: 2fr 3fr;
+    gap: min(0.7em, 1.2svh) 1em;
+  }
+
+  .field textarea {
+    height: calc(var(--row) * 3);
+  }
+}
+
+/* Tall phones have room for one field per line */
+@media (max-aspect-ratio: 4/7) and (min-height: 740px) {
+  .letter-ink {
+    grid-template-columns: 1fr;
+  }
+}

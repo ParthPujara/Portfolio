@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en" class="is-loading">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="data:," />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Parth Pujara</title>
+    <!-- Start this download before the styles ask for it -->
+    <link
+      rel="preload"
+      as="font"
+      href="/node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2"
+      type="font/woff2"
+      crossorigin
+    />
+    <!-- Loading screen. It is in this file, so it is there before anything else.
+         --load = percent, .is-done = everything is ready. Moved by the script below and by src/components/loading.js -->
+    <style>
+      @property --load {
+        syntax: '<integer>';
+        inherits: true;
+        initial-value: 0;
+      }
+
+      .is-loading {
+        overflow: hidden;
+        scrollbar-gutter: stable;
+      }
+
+      #loading {
+        --glow: calc(var(--load) / 100);
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        display: grid;
+        justify-items: center;
+        align-content: center;
+        background: #030a26;
+        color: #c3c9ee;
+        font: 600 1.05rem 'Bricolage Grotesque Variable', system-ui, sans-serif;
+        font-variant-numeric: tabular-nums;
+        touch-action: none;
+        transition: --load 0.35s linear;
+      }
+
+      #loading [role='progressbar'] {
+        display: grid;
+        justify-items: center;
+        gap: 1.4rem;
+      }
+
+      #loading [role='progressbar']::after {
+        counter-reset: percent var(--load);
+        content: counter(percent) '%';
+      }
+
+      /* Only when it takes long or something is missing. Below the middle, so the bulb stays where it is */
+      #loading .help {
+        position: absolute;
+        inset: auto 1.5rem 9vh;
+        display: grid;
+        justify-items: center;
+        gap: 0.9rem;
+        text-align: center;
+      }
+
+      #loading .help [hidden] {
+        display: none;
+      }
+
+      @media (max-height: 480px) {
+        #loading .help {
+          bottom: 0.8rem;
+          gap: 0.5rem;
+        }
+      }
+
+      #loading p {
+        margin: 0;
+        font-weight: 400;
+      }
+
+      #loading button {
+        min-height: 44px;
+        padding: 0 1.4em;
+        border: 1px solid #5f78dc;
+        border-radius: 0.6em;
+        background: none;
+        color: #f1f2ff;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      #loading svg {
+        width: clamp(84px, 17vh, 132px);
+        overflow: visible;
+      }
+
+      #loading .light {
+        opacity: calc(var(--glow) * var(--glow));
+      }
+
+      #loading .wire {
+        opacity: calc(0.3 + 0.7 * var(--glow));
+      }
+
+      #loading.is-done {
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.4s 0.3s;
+      }
+
+      #loading.is-done [role='progressbar']::after,
+      #loading.is-done .help {
+        visibility: hidden;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        #loading.is-done svg {
+          animation: loading-up 0.65s forwards;
+        }
+      }
+
+      /* A short tug, then the cord pulls the bulb out of the picture */
+      @keyframes loading-up {
+        30% {
+          transform: translateY(9%);
+          animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+        }
+        to {
+          transform: translateY(-90vh);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="loading">
+      <div role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <svg viewBox="-50 -92 100 144" fill="none" aria-hidden="true">
+          <defs>
+            <radialGradient id="loading-light">
+              <stop stop-color="#ffb867" stop-opacity="0.75" />
+              <stop offset="0.35" stop-color="#ff9a3c" stop-opacity="0.26" />
+              <stop offset="1" stop-color="#ff9a3c" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <path d="M0-88v-1400" stroke="#33427f" stroke-width="2.2" />
+          <circle class="light" r="150" fill="url(#loading-light)" />
+          <path
+            d="M-17-62c-1 16-10 21-22 33C-49-17-50-4-48 8-44 33-22 50 0 50S44 33 48 8c2-12 1-25-9-37-12-12-21-17-22-33z"
+            fill="#4a6bf2"
+            fill-opacity="0.07"
+            stroke="#5f78dc"
+            stroke-opacity="0.75"
+            stroke-width="1.8"
+          />
+          <path d="M-37-12c-6 11-4 22 1 30" stroke="#c3d0ff" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round" />
+          <path d="M-15-90h30q5 0 5 5v24h-40v-24q0-5 5-5z" fill="#7a5b3a" />
+          <path d="M-20-80h40M-20-72h40M-20-64h40" stroke="#4d3822" stroke-width="2" />
+          <path
+            class="wire"
+            d="M-9-60-16-6q3 15 8 2t8-13 8 13 8-2L9-60"
+            stroke="#ffd592"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+      <div class="help" role="status">
+        <p hidden></p>
+        <button type="button" hidden>Try again</button>
+      </div>
+    </div>
+    <script>
+      // Runs before the big script is here. It downloads the 3D character and makes sure that nobody waits forever.
+      // arrival.model = the file, arrival.done(part) = one more part is ready, arrival.isOpen = the page is there
+      window.arrival = (() => {
+        const STUCK = 10000 // milliseconds without a single byte
+        const TRIES = 3
+        const LONG = 12000 // milliseconds until it says that it is still working
+        const TOO_LONG = 25000 // milliseconds until there is a button
+        const SHARE = { model: 45, script: 35, logos: 4, shaders: 9, pictures: 7 } // percent
+
+        const screen = document.getElementById('loading')
+        const bar = screen.querySelector('[role=progressbar]')
+        const [text, button] = screen.querySelectorAll('.help > *')
+        const ready = { model: 0, script: 0, logos: 0, shaders: 0, pictures: 0 } // from 0 to 1
+        const start = performance.now()
+        let shown = 0
+
+        const show = () => {
+          // Nobody can see how much of the script has arrived, so that part is a guess that never quite gets there
+          const guess = 0.9 * (1 - Math.exp((start - performance.now()) / 9000))
+          let percent = 0
+          for (const part in SHARE) percent += SHARE[part] * (part === 'script' ? Math.max(guess, ready.script) : ready[part])
+          shown = Math.max(shown, Math.round(percent))
+          bar.setAttribute('aria-valuenow', shown)
+          screen.style.setProperty('--load', shown)
+        }
+        const say = (message, canRetry) => {
+          text.textContent = message
+          text.hidden = false
+          if (canRetry) button.hidden = false
+        }
+        const done = (part, amount = 1) => {
+          ready[part] = Math.max(ready[part], amount)
+          show()
+        }
+
+        const download = async (url) => {
+          const control = new AbortController()
+          let timer
+          const isAlive = () => {
+            clearTimeout(timer)
+            timer = setTimeout(() => control.abort(), STUCK)
+          }
+          try {
+            isAlive()
+            const response = await fetch(url, { signal: control.signal })
+            if (!response.ok) throw new Error(`${url}: ${response.status}`)
+            const total = Number(response.headers.get('content-length'))
+            const reader = response.body.getReader()
+            const parts = []
+            let size = 0
+            for (;;) {
+              const { done: isEnd, value } = await reader.read()
+              if (isEnd) break
+              isAlive()
+              parts.push(value)
+              size += value.length
+              if (total) done('model', Math.min(size / total, 0.99))
+            }
+            done('model')
+            return await new Blob(parts).arrayBuffer()
+          } finally {
+            clearTimeout(timer)
+          }
+        }
+        const insist = (url, tries) =>
+          download(url).catch((error) => {
+            if (tries === 1) throw error
+            return insist(url, tries - 1)
+          })
+
+        // A part of the script is missing: load the page once more, and after that leave it to the visitor
+        const fail = () => {
+          if (state.isOpen) return
+          try {
+            if (!sessionStorage.getItem('second-try')) {
+              sessionStorage.setItem('second-try', 'yes')
+              location.reload()
+              return
+            }
+          } catch {
+            // Storage is blocked: it can't remember, so it must not reload by itself
+          }
+          calm()
+          say('Something did not load.', true)
+        }
+        window.addEventListener('error', ({ target }) => target.tagName === 'SCRIPT' && fail(), true)
+        button.addEventListener('click', () => location.reload())
+
+        const timer = setInterval(show, 250)
+        const waits = [
+          setTimeout(() => say('Slow connection, still loading …'), LONG),
+          setTimeout(() => say('This takes longer than usual.', true), TOO_LONG),
+        ]
+        const calm = () => {
+          clearInterval(timer)
+          waits.forEach(clearTimeout)
+        }
+        const open = () => {
+          state.isOpen = true
+          for (const part in ready) ready[part] = 1
+          show()
+          calm()
+          try {
+            sessionStorage.removeItem('second-try')
+          } catch {
+            // Same as above
+          }
+        }
+
+        const model = insist('/model.glb', TRIES)
+        model.catch(() => {}) // Character.jsx deals with it
+        const state = { model, done, open, isOpen: false }
+        return state
+      })()
+    </script>
+    <div id="root"></div>
+    <noscript>
+      <style>
+        #loading {
+          display: none !important;
+        }
+      </style>
+      <p>This page is an animated walk with a 3D character. It needs JavaScript.</p>
+    </noscript>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
